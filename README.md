@@ -60,16 +60,63 @@ Summarize findings of the experiment.
 	Loss increases with distance
 	Alignment critical for performance
 
-## Sample Output
-Graph: Received Power vs Distance (decay curve)
-<img width="630" height="467" alt="image" src="https://github.com/user-attachments/assets/0ec8bb24-ddfb-4d3a-b0f2-a5b661798ad4" />
-<img width="672" height="466" alt="image" src="https://github.com/user-attachments/assets/2a113e54-2433-4072-ba62-16539939e93a" />
-<img width="672" height="461" alt="image" src="https://github.com/user-attachments/assets/448e0d3f-a834-4e14-953f-4d429b7a9996" />
-
 ## Python Code
+```PY
+import numpy as np
+import matplotlib.pyplot as plt
 
+lambda_nm, lambda0, L = 1550, 550, 2
+V_range = np.linspace(0.1, 20, 100)
+R_range = np.linspace(0, 50, 100)
 
+def kruse_q(V):
+    return 1.6 if V > 50 else 1.3 if V > 6 else 0.585 * V**(1/3) + 0.34
+
+q = np.array([kruse_q(v) for v in V_range])
+alpha = (3.91 / V_range) * (lambda_nm / lambda0)**(-q)
+tau = 4.343 * alpha * L
+
+A_rain = 1.076 * R_range**0.67
+
+# 1. Visibility vs Attenuation
+plt.figure()
+plt.plot(V_range, tau)
+plt.xlabel("Visibility (km)")
+plt.ylabel("Atmospheric Attenuation (dB)")
+plt.title("FSO Attenuation vs Visibility (Kruze Model)")
+plt.grid()
+plt.show()
+
+# 2. Rain Attenuation
+plt.figure()
+plt.plot(R_range, A_rain)
+plt.xlabel("Rain Rate (mm/hr)")
+plt.ylabel("Rain Attenuation (dB/km)")
+plt.title("Rain Attenuation in FSO Link")
+plt.grid()
+plt.show()
+
+# 3. Wavelength Impact
+lambda_range = np.linspace(800, 1600, 100)
+tau_lambda = [
+    4.343 * (3.91 / 2) * (lam / lambda0)**(-kruse_q(2)) * L
+    for lam in lambda_range
+]
+
+plt.figure()
+plt.plot(lambda_range, tau_lambda)
+plt.xlabel("Wavelength (nm)")
+plt.ylabel("Attenuation (dB)")
+plt.title("Attenuation vs Wavelength (Fog Condition)")
+plt.grid()
+plt.show()
+```
 ## Output
  
-  
+<img width="573" height="918" alt="image" src="https://github.com/user-attachments/assets/21a038f8-6b79-4bec-8264-46b2785260f1" />
+
+<img width="572" height="457" alt="image" src="https://github.com/user-attachments/assets/74adf65d-70f9-45a5-828d-7e0359ab0533" />
+
 ## Result
+
+Reliable FSO link up to ~10 m indoors; beyond that, signal quality degrades significantly. 
